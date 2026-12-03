@@ -1,0 +1,76 @@
+@startuml task3_iterator
+title Завдання 3 — Iterator: обхід авто для обслуговування
+skinparam classAttributeIconSize 0
+
+interface CarIterator <<Iterator>> {
+  + hasNext(): boolean
+  + next(): Car
+}
+
+interface CarAggregate <<Aggregate>> {
+  + iterator(): CarIterator
+}
+
+class Zone <<ConcreteAggregate>> {
+  - name: String
+  + addLot(lot: Lot): Zone
+  + addSubZone(zone: Zone): Zone
+  + getLots(): List<Lot>
+  + getSubZones(): List<Zone>
+  + countCars(): int
+  + iterator(): CarIterator
+}
+
+class Lot {
+  - name: String
+  + add(car: Car): Lot
+  + getCars(): List<Car>
+}
+
+class Car {
+  - id: String
+  - chargePercent: int
+  - idleHours: int
+  - routeOrder: int
+}
+
+class ZoneIterator <<ConcreteIterator>> {
+  - stack: Deque<Object>
+  - nextCar: Car
+  - advance()
+}
+
+abstract class FilteringIterator <<ConcreteIterator>> {
+  - source: CarIterator
+  - filter: Predicate<Car>
+  - nextCar: Car
+  # FilteringIterator(source, filter)
+}
+
+class IdleCarIterator <<ConcreteIterator>> {
+  + IdleCarIterator(aggregate: CarAggregate, minIdleHours: int)
+}
+
+class LowChargeRouteIterator <<ConcreteIterator>> {
+  - route: List<Car>
+  - cursor: int
+  + LowChargeRouteIterator(aggregate: CarAggregate, maxChargePercent: int)
+}
+
+CarAggregate <|.. Zone
+CarIterator <|.. ZoneIterator
+CarIterator <|.. FilteringIterator
+CarIterator <|.. LowChargeRouteIterator
+FilteringIterator <|-- IdleCarIterator
+
+Zone "1" *-- "0..*" Lot : lots
+Zone "1" *-- "0..*" Zone : subZones
+Lot "1" *-- "0..*" Car : cars
+
+Zone ..> ZoneIterator : <<create>>
+ZoneIterator ..> Zone : обхід
+FilteringIterator --> "1" CarIterator : source
+IdleCarIterator ..> CarAggregate : aggregate.iterator()
+LowChargeRouteIterator ..> CarAggregate : aggregate.iterator()
+CarIterator ..> Car : повертає
+@enduml
