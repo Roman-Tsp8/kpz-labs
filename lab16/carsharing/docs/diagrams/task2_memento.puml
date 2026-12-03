@@ -1,0 +1,50 @@
+@startuml task2_memento
+title Завдання 2 — Memento: налаштування авто клієнта
+skinparam classAttributeIconSize 0
+
+class Car <<Originator>> {
+  - plate: String
+  - model: String
+  - seatPosition: int
+  - mirrorAngle: int
+  - climateTemp: double
+  - climateMode: String
+  - mediaVolume: int
+  - mediaSource: String
+  + configureSeat(position: int)
+  + configureMirrors(angle: int)
+  + configureClimate(temp: double, mode: String)
+  + configureMedia(volume: int, source: String)
+  + save(): Memento
+  + restore(m: Memento)
+}
+
+class "Car.Memento" as Memento <<Memento>> {
+  - model: String
+  - seatPosition: int
+  - mirrorAngle: int
+  - climateTemp: double
+  - climateMode: String
+  - mediaVolume: int
+  - mediaSource: String
+  - Memento(...)
+  + getModel(): String
+}
+
+class ClientProfile <<Caretaker>> {
+  - clientName: String
+  - saved: Map<String, Memento>
+  + save(name: String, car: Car)
+  + restore(name: String, car: Car)
+}
+
+Car +-- Memento : вкладений клас\n(приватні поля бачить лише Car)
+Car ..> Memento : <<create>> save()\nчитає у restore()
+ClientProfile "1" o-- "0..*" Memento : saved\n(не може змінити вміст)
+ClientProfile ..> Car : save()/restore()
+
+note bottom of ClientProfile
+  Відновлення можливе в будь-якому авто тієї ж моделі:
+  Car.restore() перевіряє збіг model
+end note
+@enduml
