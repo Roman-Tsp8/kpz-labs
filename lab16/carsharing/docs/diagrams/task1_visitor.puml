@@ -1,0 +1,91 @@
+@startuml task1_visitor
+title Завдання 1 — Visitor: операції над парком
+skinparam classAttributeIconSize 0
+
+interface FleetVisitor <<Visitor>> {
+  + name(): String
+  + visit(car: PetrolCar)
+  + visit(car: HybridCar)
+  + visit(car: ElectricCar)
+  + visit(car: Minibus)
+  + onComplete()
+}
+
+class InsuranceVisitor <<ConcreteVisitor>> {
+  - total: double
+}
+class MaintenanceVisitor <<ConcreteVisitor>> {
+  - planned: int
+}
+class Co2Visitor <<ConcreteVisitor>> {
+  - {static} PETROL_KG_PER_L: double
+  - {static} DIESEL_KG_PER_L: double
+  - total: double
+}
+
+interface Vehicle <<Element>> {
+  + getId(): String
+  + getModel(): String
+  + getMileageKm(): int
+  + getMonthlyKm(): int
+  + accept(visitor: FleetVisitor)
+}
+
+abstract class AbstractVehicle {
+  - id: String
+  - model: String
+  - mileageKm: int
+  - monthlyKm: int
+}
+
+class PetrolCar <<ConcreteElement>> {
+  - engineVolumeL: double
+  - fuelPer100Km: double
+  + accept(visitor: FleetVisitor)
+}
+class HybridCar <<ConcreteElement>> {
+  - fuelPer100Km: double
+  - batteryKwh: double
+  + accept(visitor: FleetVisitor)
+}
+class ElectricCar <<ConcreteElement>> {
+  - batteryKwh: double
+  + accept(visitor: FleetVisitor)
+}
+class Minibus <<ConcreteElement>> {
+  - seats: int
+  - fuelPer100Km: double
+  + accept(visitor: FleetVisitor)
+}
+
+class Fleet <<ObjectStructure>> {
+  - vehicles: List<Vehicle>
+  + add(vehicle: Vehicle)
+  + getVehicles(): List<Vehicle>
+  + accept(visitor: FleetVisitor)
+}
+
+FleetVisitor <|.. InsuranceVisitor
+FleetVisitor <|.. MaintenanceVisitor
+FleetVisitor <|.. Co2Visitor
+
+Vehicle <|.. AbstractVehicle
+AbstractVehicle <|-- PetrolCar
+AbstractVehicle <|-- HybridCar
+AbstractVehicle <|-- ElectricCar
+AbstractVehicle <|-- Minibus
+
+Fleet "1" o-- "0..*" Vehicle : vehicles
+Vehicle ..> FleetVisitor : accept(visitor)
+PetrolCar ..> FleetVisitor : visitor.visit(this)
+HybridCar ..> FleetVisitor
+ElectricCar ..> FleetVisitor
+Minibus ..> FleetVisitor
+Fleet ..> FleetVisitor : accept(visitor)
+
+note right of Co2Visitor
+  Нова операція: додається
+  одним класом, класи авто
+  не змінюються
+end note
+@enduml
